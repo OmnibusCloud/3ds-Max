@@ -10,6 +10,10 @@ internal sealed class FakeWitCloudClient : IWitCloudClient
 {
     #region IWitCloudClient
 
+    public event Action<Exception?>? LineLost { add { } remove { } }
+
+    public event Action<TimeSpan>? LineRestored { add { } remove { } }
+
     public Task ConnectAsync(CancellationToken ct = default)
     {
         return Task.CompletedTask;

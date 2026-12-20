@@ -28,6 +28,18 @@ public sealed class MaxConnectedRenderSubmissionTransportOmnibusCloudSessionTest
     }
 
     [Test]
+    public async Task ASignedInUserIsToldWhyThereIsNoConnectionTest()
+    {
+        const string REASON = "The server speaks WitRPC protocol 3 and has to be updated.";
+        var transport = CreateTransport(new FakeMaxCloudConnectionService { Client = null, LastFailure = REASON });
+
+        Assert.That(await transport.ProbeSubmissionBlockerAsync(CreateRequest()), Is.EqualTo(REASON));
+
+        var signedOut = CreateTransport(new FakeMaxCloudConnectionService { Client = null });
+        Assert.That(await signedOut.ProbeSubmissionBlockerAsync(CreateRequest()), Is.EqualTo("Sign in to OmnibusCloud before launching a connected render."));
+    }
+
+    [Test]
     public async Task SubmitFailsWhenNoSignedInConnectionTest()
     {
         var transport = CreateTransport(new FakeMaxCloudConnectionService { Client = null });

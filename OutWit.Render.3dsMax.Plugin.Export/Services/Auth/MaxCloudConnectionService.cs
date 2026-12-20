@@ -1,4 +1,5 @@
 using OutWit.Cloud.SDK;
+using Serilog;
 
 namespace OutWit.Render.ThreeDsMax.Plugin.Export.Services.Auth;
 
@@ -14,6 +15,8 @@ public sealed class MaxCloudConnectionService : IMaxCloudConnectionService
 
     private readonly IMaxCloudSessionService m_sessionService;
 
+    private readonly ILogger m_logger;
+
     private IWitCloudClient? m_client;
 
     private string? m_connectedServerUrl;
@@ -24,9 +27,10 @@ public sealed class MaxCloudConnectionService : IMaxCloudConnectionService
 
     #region Constructors
 
-    public MaxCloudConnectionService(IMaxCloudSessionService sessionService)
+    public MaxCloudConnectionService(IMaxCloudSessionService sessionService, ILogger logger)
     {
         m_sessionService = sessionService;
+        m_logger = logger;
     }
 
     #endregion
@@ -42,6 +46,8 @@ public sealed class MaxCloudConnectionService : IMaxCloudConnectionService
     /// <returns>The connected client, or null.</returns>
     public async Task<IWitCloudClient?> GetClientAsync(string serverUrl, CancellationToken cancellationToken = default)
     {
+        LastFailure = null;
+
         if (string.IsNullOrWhiteSpace(serverUrl))
             return null;
 
@@ -69,8 +75,14 @@ public sealed class MaxCloudConnectionService : IMaxCloudConnectionService
         {
             await client.ConnectAsync(cancellationToken);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
+            if (exception is not OperationCanceledException)
+            {
+                LastFailure = exception.Message;
+                m_logger.Warning(exception, "No connection to {ServerUrl}", normalizedServerUrl);
+            }
+
             await client.DisposeAsync();
             return null;
         }
@@ -103,6 +115,13 @@ public sealed class MaxCloudConnectionService : IMaxCloudConnectionService
     {
         await DisconnectCoreAsync();
     }
+
+    #endregion
+
+    #region Properties
+
+    /// <inheritdoc />
+    public string? LastFailure { get; private set; }
 
     #endregion
 }

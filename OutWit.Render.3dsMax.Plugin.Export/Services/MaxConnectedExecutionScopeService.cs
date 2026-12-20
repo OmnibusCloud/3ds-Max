@@ -59,7 +59,7 @@ public sealed class MaxConnectedExecutionScopeService
             var client = await m_connectionService.GetClientAsync(request.CloudUrl, cancellationToken);
             if (client == null)
             {
-                diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, $"Could not connect to OmnibusCloud at '{request.CloudUrl}'."));
+                diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, m_connectionService.LastFailure ?? $"Could not connect to OmnibusCloud at '{request.CloudUrl}'."));
                 return CreateFailureResult("Execution scope load failed. Cloud connection unavailable.", diagnostics);
             }
 
