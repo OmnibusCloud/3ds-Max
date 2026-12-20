@@ -159,7 +159,7 @@ public sealed class MaxCloudSessionServiceTests
         Assert.Multiple(() =>
         {
             Assert.That(state.IsSignedIn, Is.False);
-            Assert.That(state.LastError, Does.Contain("timed out or was cancelled"));
+            Assert.That(state.LastError, Does.Contain("timed out, or was refused"));
         });
     }
 
