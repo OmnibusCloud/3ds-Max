@@ -42,7 +42,7 @@ public sealed class MaxPluginServices
                 new AuthorizationCallbackListenerFactoryLoopback(Logger),
                 MaxCloudSessionService.CLIENT_ID),
             new SessionStore(MaxCloudSessionService.ResolveDefaultSessionFilePath(), Logger));
-        CloudConnectionService = new MaxCloudConnectionService(CloudSessionService);
+        CloudConnectionService = new MaxCloudConnectionService(CloudSessionService, Logger);
         LaunchPreparationService = new MaxSceneLaunchPreparationService(sceneExportService);
         ConnectedRenderPreflightService = new MaxConnectedRenderPreflightService(sceneExportService);
         ConnectedExecutionScopeService = new MaxConnectedExecutionScopeService(CloudSessionService, CloudConnectionService);

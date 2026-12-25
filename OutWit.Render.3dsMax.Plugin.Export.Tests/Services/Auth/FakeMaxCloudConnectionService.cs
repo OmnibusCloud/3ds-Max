@@ -13,6 +13,8 @@ internal sealed class FakeMaxCloudConnectionService : IMaxCloudConnectionService
         return Task.FromResult(Client);
     }
 
+    public string? LastFailure { get; set; }
+
     #endregion
 
     #region IAsyncDisposable

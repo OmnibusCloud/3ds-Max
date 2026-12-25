@@ -65,7 +65,7 @@ public sealed class MaxConnectedRenderSubmissionTransportOmnibusCloudSession : I
 
         var client = await m_connectionService.GetClientAsync(request.CloudUrl, cancellationToken);
         return client == null
-            ? "Sign in to OmnibusCloud before launching a connected render."
+            ? WhyNotConnected("launching a connected render")
             : null;
     }
 
@@ -96,7 +96,7 @@ public sealed class MaxConnectedRenderSubmissionTransportOmnibusCloudSession : I
         var client = await m_connectionService.GetClientAsync(request.CloudUrl, cancellationToken);
         if (client == null)
         {
-            diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, "Sign in to OmnibusCloud before launching a connected render."));
+            diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, WhyNotConnected("launching a connected render")));
             return CreateFailedState(package, "Connected render submission failed. No signed-in cloud connection.", diagnostics, now);
         }
 
@@ -228,7 +228,7 @@ public sealed class MaxConnectedRenderSubmissionTransportOmnibusCloudSession : I
         var client = await m_connectionService.GetClientAsync(jobState.CloudUrl, cancellationToken);
         if (client == null)
         {
-            jobState.Diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, "Sign in to OmnibusCloud before refreshing the job."));
+            jobState.Diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, WhyNotConnected("refreshing the job")));
             jobState.StatusText = "Job refresh failed. No signed-in cloud connection.";
             return jobState;
         }
@@ -311,7 +311,7 @@ public sealed class MaxConnectedRenderSubmissionTransportOmnibusCloudSession : I
         var client = await m_connectionService.GetClientAsync(jobState.CloudUrl, cancellationToken);
         if (client == null)
         {
-            jobState.Diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, "Sign in to OmnibusCloud before cancelling the job."));
+            jobState.Diagnostics.Add(CreateDiagnostic(MaxSceneDiagnosticSeverity.Error, WhyNotConnected("cancelling the job")));
             jobState.StatusText = "Cancel failed. No signed-in cloud connection.";
             return jobState;
         }
@@ -334,6 +334,13 @@ public sealed class MaxConnectedRenderSubmissionTransportOmnibusCloudSession : I
     #endregion
 
     #region Tools
+
+    // Somebody who is signed in is not told to sign in: the server did not answer, or speaks another protocol, and
+    // then the SDK says which side has to be updated.
+    private string WhyNotConnected(string before)
+    {
+        return m_connectionService.LastFailure ?? $"Sign in to OmnibusCloud before {before}.";
+    }
 
     private static WitJobSubmission CreateSubmission(MaxSceneLaunchPackageRequest request, DccSceneData scene, Guid? clientGroupId, Guid? projectId)
     {

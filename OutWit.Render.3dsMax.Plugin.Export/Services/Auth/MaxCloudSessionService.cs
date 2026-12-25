@@ -116,7 +116,7 @@ public sealed class MaxCloudSessionService : IMaxCloudSessionService
                 return GetState();
             }
 
-            var signedIn = await m_tokenService.LoginWithBrowserAsync(identityUrl);
+            var signedIn = await m_tokenService.LoginWithBrowserAsync(identityUrl, cancellationToken);
             if (!signedIn)
             {
                 SetLastError(string.IsNullOrWhiteSpace(m_tokenService.LastInteractiveFailureText)
