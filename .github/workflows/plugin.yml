@@ -184,17 +184,18 @@ jobs:
       # Contents/bin. Filename-only matching is separator-agnostic (Compress-Archive entry separators
       # differ across PowerShell versions).
       - name: Verify bundle layout
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          ZIP=$(ls dist/*.zip | head -1)
-          echo "Package: $ZIP"
-          unzip -l "$ZIP" | sed -n '1,20p'
-          NAMES=$(unzip -l "$ZIP" | awk '{print $4}' | tr '\\' '/')
-          echo "$NAMES" | grep -qx 'OmnibusCloud.3dsMax.Plugin/PackageContents.xml' \
-            || { echo "::error::PackageContents.xml is not at the bundle root"; exit 1; }
-          echo "$NAMES" | grep -qx 'OmnibusCloud.3dsMax.Plugin/Contents/bin/OmnibusCloud.3dsMax.Plugin.dll' \
-            || { echo "::error::plugin assembly missing from Contents/bin"; exit 1; }
+          # Read with .NET: the Windows runner image carries no unzip any more.
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $package = Get-ChildItem dist/*.zip | Select-Object -First 1
+          if (-not $package) { throw "No package in dist." }
+          $archive = [IO.Compression.ZipFile]::OpenRead($package.FullName)
+          try { $names = @($archive.Entries | ForEach-Object { $_.FullName.Replace([char]92, [char]47) }) } finally { $archive.Dispose() }
+          Write-Host "Package: $($package.Name), $($names.Count) entries"
+          $names | Select-Object -First 20 | ForEach-Object { Write-Host "  $_" }
+          if ($names -cnotcontains 'OmnibusCloud.3dsMax.Plugin/PackageContents.xml') { throw "PackageContents.xml is not at the bundle root" }
+          if ($names -cnotcontains 'OmnibusCloud.3dsMax.Plugin/Contents/bin/OmnibusCloud.3dsMax.Plugin.dll') { throw "plugin assembly missing from Contents/bin" }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
