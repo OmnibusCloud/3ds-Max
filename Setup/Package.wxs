@@ -28,6 +28,12 @@
     <SummaryInformation Description="OmnibusCloud render and scene-export integration for 3ds Max" />
 
     <MajorUpgrade AllowDowngrades="yes" Schedule="afterInstallInitialize" />
+    <!-- Every file of this package is written, whatever version the installed one carries.
+         By default Windows Installer passes over a file whose version is lower than the
+         installed one's, decides that BEFORE the old package is removed, and the removal
+         then takes the file away: nothing is left of it. In a step back every file of ours
+         is the lower one. Nothing here is shared with other programs. -->
+    <Property Id="REINSTALLMODE" Value="amus" />
     <MediaTemplate EmbedCab="yes" />
 
     <!-- Dual scope: per-machine by default (Package default scope emits ALLUSERS=1);
